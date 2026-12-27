@@ -1,0 +1,24 @@
+# Normalise text files to LF in the repository and in checkouts
+* text=auto eol=lf
+
+# Keep binary assets untouched
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.hdr binary
+*.mp3 binary
+*.wav binary
+*.mp4 binary
+*.zip binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+
+# Documentation (prose, images, notebooks) is not part of the app's language stats
+docs/** linguist-documentation
+*.md linguist-documentation
+
+# Sample voice clips are generated media, not source code
+making-of/voices-samples/audio/*.mp3 linguist-generated
+making-of/editor/public/story/*.jpg linguist-generated

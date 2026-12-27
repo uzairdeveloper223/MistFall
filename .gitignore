@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.vite/
+*.tsbuildinfo
+
+# Local development scratch — agent tooling, raw screenshots, build artifacts.
+# None of this is needed to run the app or the making-of editor.
+.agents/
+opencode/
+skills-lock.json
+artifacts/
+
+# Rendered media and bundles are never committed (see docs/PUBLISHING.md).
+# The making-of film lives on an external host; everything else can be regenerated
+# with the scripts under making-of/.
+*.zip
+*.mp4
+*.mov
+*.webm
+*.wav
+
+# Logs
+*.log
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
