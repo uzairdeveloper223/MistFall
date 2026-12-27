@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d0c0b" />
+    <meta
+      name="description"
+      content="MistFall — a lush, procedural fantasy waterfall valley rendered in real time with Three.js WebGPU and TSL."
+    />
+    <title>MistFall — The Golden Valley</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage"></div>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
+
+      <header class="hud hud-top">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 4 37 20h-7c0 7-2 12-6 16-4-4-6-9-6-16h-7L24 4Z" fill="currentColor" />
+            <path d="M13 38c5 2 8 0 11-2 3 2 6 4 11 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <div class="brand-copy">
+            <span class="brand-name">MistFall</span>
+            <span class="brand-stage">The living valley</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="stats" aria-live="off">
+            <span class="stats-fps"><strong id="fps">--</strong> FPS</span>
+            <span class="stats-sep" aria-hidden="true"></span>
+            <label class="res" title="Render resolution">
+              <span class="res-label">Res</span>
+              <select id="res-select" class="res-select" aria-label="Render resolution"></select>
+            </label>
+            <span class="stats-sep" aria-hidden="true"></span>
+            <span id="stats-info" class="stats-info">WebGPU</span>
+          </div>
+
+          <div class="dock" role="toolbar" aria-label="Valley controls">
+            <button id="sound-btn" class="dock-btn" type="button" aria-pressed="false" title="Sound (M)" aria-label="Toggle sound">
+              <svg class="ico ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5H4Z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.8a7.6 7.6 0 0 1 0 10.4"/></svg>
+              <svg class="ico ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5H4Z"/><path d="m15.6 9.4 5 5.2M20.6 9.4l-5 5.2"/></svg>
+            </button>
+            <button id="tour-btn" class="dock-btn btn-tour" type="button" aria-pressed="false" title="Auto-tour (T)" aria-label="Toggle auto-tour">
+              <svg class="ico ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8L19 12 8 5.6Z"/></svg>
+              <svg class="ico ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>
+            </button>
+            <button id="photo-btn" class="dock-btn" type="button" aria-pressed="false" title="Photo mode (P)" aria-label="Enter photo mode">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h3.2l1.5-2.4h8.6l1.5 2.4h3.2v10.4h-18V8.5Z"/><circle cx="12" cy="13.4" r="3.3"/></svg>
+            </button>
+            <button id="hide-btn" class="dock-btn" type="button" title="Hide interface (H)" aria-label="Hide interface">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 12s3.4-5.6 9.2-5.6S21.2 12 21.2 12s-3.4 5.6-9.2 5.6S2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+            </button>
+            <button id="options-btn" class="dock-btn" type="button" aria-expanded="false" aria-controls="panel" title="Valley settings" aria-label="Open settings">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <aside id="panel" class="panel" hidden aria-label="Valley settings">
+        <div class="panel-head">
+          <span class="panel-title">Valley settings</span>
+          <button id="panel-close" class="panel-close" type="button" aria-label="Close settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg>
+          </button>
+        </div>
+
+        <section class="panel-sec">
+          <h3 class="panel-h">Sound</h3>
+          <div class="row">
+            <span class="row-label" id="mute-label">Ambience</span>
+            <button id="mute-switch" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="mute-label"><span class="switch-knob"></span></button>
+          </div>
+          <div class="row row-range">
+            <label class="row-label" for="vol-range">Volume</label>
+            <input id="vol-range" class="range" type="range" min="0" max="100" step="1" value="72" aria-label="Master volume" />
+          </div>
+          <p id="sound-note" class="panel-note">Procedural waterfall, brook, leaf wind, birdsong and rain — synthesised live, no audio files.</p>
+        </section>
+
+        <section class="panel-sec">
+          <h3 class="panel-h">Atmosphere</h3>
+          <div class="row">
+            <span class="row-label" id="rain-label">Rain</span>
+            <button id="rain-switch" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="rain-label"><span class="switch-knob"></span></button>
+          </div>
+          <div class="row row-range">
+            <label class="row-label" for="tod-range">Daylight</label>
+            <input id="tod-range" class="range" type="range" min="0" max="100" step="1" value="0" aria-label="Daylight — golden hour to moonlit night" />
+          </div>
+          <p id="tod-note" class="panel-note">Golden hour — warm evening light over the valley.</p>
+        </section>
+
+        <section class="panel-sec">
+          <h3 class="panel-h">Viewpoints</h3>
+          <div id="preset-list" class="presets" role="group" aria-label="Camera viewpoints"></div>
+          <p id="preset-blurb" class="panel-note"></p>
+          <div class="row">
+            <span class="row-label" id="tour-label">Auto-tour</span>
+            <button id="tour-switch" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="tour-label"><span class="switch-knob"></span></button>
+          </div>
+        </section>
+
+        <section class="panel-sec">
+          <h3 class="panel-h">Effects</h3>
+          <div id="fx-list" class="fx-list"></div>
+          <p class="panel-note">Resolution lives in the top-right pill. Post toggles rebuild the effect chain once.</p>
+        </section>
+      </aside>
+
+      <div id="photo-bar" class="photo-bar" hidden>
+        <span class="photo-hint"><span class="hint-mouse">Drag to compose · Scroll to zoom · </span><span class="hint-touch">Pinch or drag to frame</span><span class="hint-keys"> · <kbd>1</kbd>–<kbd>6</kbd> change view</span></span>
+        <button id="save-photo" class="btn btn-gold" type="button">Save photo</button>
+        <button id="exit-photo" class="btn" type="button">Exit <kbd>Esc</kbd></button>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+      <footer class="hud hud-bottom">
+        <div class="hint">
+          <span><kbd>Drag</kbd> orbit</span>
+          <span><kbd>Scroll</kbd> zoom</span>
+          <span class="hint-keys"><kbd>1–6</kbd> views</span>
+          <span class="hint-keys"><kbd>P</kbd> photo</span>
+          <span class="hint-soft">Golden hour · waterfall valley</span>
+        </div>
+      </footer>
+
+      <section id="loading" class="loading" aria-live="polite">
+        <div class="loading-inner">
+          <div class="loading-emblem" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <path d="M32 5 49 25h-9c0 9-3 16-8 21-5-5-8-12-8-21h-9L32 5Z" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M18 50c6 3 10 0 14-3 4 3 8 6 14 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <p class="loading-kicker">A procedural WebGPU valley</p>
+          <h1 class="loading-title">MistFall</h1>
+          <p id="loading-status" class="loading-status">Checking WebGPU support</p>
+          <div class="loading-bar" aria-hidden="true"><span></span></div>
+        </div>
+      </section>
+
+      <section id="fatal" class="fatal" hidden role="alert">
+        <div class="fatal-card">
+          <svg class="fatal-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 5 44 39H4L24 5Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M24 18v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            <circle cx="24" cy="33.5" r="1.7" fill="currentColor" />
+          </svg>
+          <p class="fatal-kicker">Rendering unavailable</p>
+          <h1 id="fatal-title">WebGPU is required</h1>
+          <p id="fatal-detail" class="fatal-detail"></p>
+          <p class="fatal-foot">MistFall uses Three.js WebGPURenderer, TSL and compute shaders only — there is no WebGL fallback.</p>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
