@@ -1,0 +1,97 @@
+{
+  "sample": {
+    "title": "Cloning sample",
+    "sentences": [
+      "Golden light settles on the water, and the evening mist drifts through the trees.",
+      "Every ripple and every sound in this valley was grown from code."
+    ],
+    "note": "Read both sentences back to back in one relaxed take, about 9-11 seconds. The same text is sent to the TTS engine as the reference transcript, so avoid skipping or changing words."
+  },
+  "narration": [
+    {
+      "id": "intro-1",
+      "part": "Part 1 · opening",
+      "text": "This is MistFall — a waterfall valley that exists only as code."
+    },
+    {
+      "id": "intro-2",
+      "part": "Part 1 · opening",
+      "text": "We built it in six stages, and not every attempt survived."
+    },
+    {
+      "id": "stage1-a",
+      "part": "Stage 1 · terrain",
+      "text": "We started with the terrain. The first render came back completely blank."
+    },
+    {
+      "id": "stage1-b",
+      "part": "Stage 1 · terrain",
+      "text": "Then came the sculpting, pass after pass, until the hero cliff felt right."
+    },
+    {
+      "id": "stage2-a",
+      "part": "Stage 2 · water",
+      "text": "The water was harder. The early attempts looked flat, and the plunge took several tries."
+    },
+    {
+      "id": "stage3-a",
+      "part": "Stage 3 · forest",
+      "text": "Next we planted a forest: fifty-three trees and thousands of grass clumps, all grown from code."
+    },
+    {
+      "id": "stage4-a",
+      "part": "Stage 4 · life",
+      "text": "Then the living things. Petals, fireflies, koi, butterflies, and rain that changes the whole valley."
+    },
+    {
+      "id": "stage5-a",
+      "part": "Stage 5 · light",
+      "text": "The sky went through its own versions before the light settled."
+    },
+    {
+      "id": "stage5-b",
+      "part": "Stage 5 · light",
+      "text": "And with bloom, depth of field or grading switched off, the difference was obvious."
+    },
+    {
+      "id": "stage6-a",
+      "part": "Stage 6 · sound & controls",
+      "text": "Finally, sound and controls: a rain switch, six viewpoints, a slow tour, and a day that turns into night."
+    },
+    {
+      "id": "cue",
+      "part": "The join",
+      "text": "And this is where we are standing."
+    },
+    {
+      "id": "footage-1",
+      "part": "Part 2 · rendered footage",
+      "text": "Everything from here on is rendered straight from the project. No interface, just the valley."
+    },
+    {
+      "id": "footage-2",
+      "part": "Part 2 · rendered footage",
+      "text": "Standing by the lake, watching the blossom and the spray."
+    },
+    {
+      "id": "footage-3",
+      "part": "Part 2 · rendered footage",
+      "text": "Closer to the plunge, the air is full of mist."
+    },
+    {
+      "id": "footage-4",
+      "part": "Part 2 · rendered footage",
+      "text": "Then the rain arrives, and changes the light, the water, and the sound."
+    },
+    {
+      "id": "footage-5",
+      "part": "Part 2 · rendered footage",
+      "text": "Afternoon turns to dusk, then blue hour, and finally a moonlit night."
+    },
+    {
+      "id": "footage-6",
+      "part": "Part 2 · rendered footage",
+      "text": "MistFall. Built in the browser, one stage at a time."
+    }
+  ]
+}
