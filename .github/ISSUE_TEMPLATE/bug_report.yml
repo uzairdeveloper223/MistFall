@@ -1,0 +1,101 @@
+name: Bug report
+description: Something is broken, blank, slow or noisy in the valley.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this! The app needs WebGPU, so browser, GPU and console
+        details matter a lot — please fill in as much as you can.
+        For security problems, do **not** file an issue: see [SECURITY.md](https://github.com/uzairdeveloper223/MistFall/blob/main/SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead?
+      placeholder: e.g. "The page shows the fatal card 'No compatible GPU adapter' instead of the valley."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the URL with any switches (?rain=, ?night=, ?noao=1 …) and where you ran it (local dev, preview, deployed).
+      placeholder: |
+        1. Open http://localhost:5173/?rain=0.8&night=0.55
+        2. Press 3 to fly to The plunge
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Terrain / rock material
+        - Water / waterfall / ripples
+        - Vegetation / wind
+        - Particles / weather
+        - Creatures
+        - Sky / atmosphere / rainbow
+        - Post-processing (GTAO, god rays, DOF, bloom, grade, auto exposure)
+        - Audio
+        - UI / camera / controls / photo mode
+        - Making-of pipeline (Colab, TTS, Remotion editor)
+        - Docs / repository
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: e.g. Chrome 159.0.8154.112 on Windows 11
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and driver
+      description: From `chrome://gpu` or your system settings.
+      placeholder: e.g. NVIDIA T4 (581.xx) / Apple M2 / Intel Iris Xe
+    validations:
+      required: false
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Local dev server (npm run dev)
+        - Production preview (npm run preview)
+        - Deployed site (Vercel / GitHub Pages / other)
+        - Colab notebook / capture driver
+        - Making-of editor (Remotion)
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console and fatal message
+      description: Paste any red errors, warnings, and the text shown by the loading/fatal overlay.
+      render: shell
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, recordings or context
+      description: Drag images or short clips here, or tell us anything else that might help (resolution setting, effect toggles, recent changes).
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I tried with `?noao=1`, `?nogodrays=1`, `?nodof=1`, `?nobloom=1` or `?noautoexp=1` where relevant (optional, helps isolate post-processing bugs).
+          required: false
