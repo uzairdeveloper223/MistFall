@@ -1,0 +1,121 @@
+{
+  "texts": [
+    "This is MistFall \u2014 a waterfall valley that exists only as code.",
+    "We started with the terrain. The first render came back completely blank.",
+    "And this is where we are standing."
+  ],
+  "voices": [
+    {
+      "voice": "af_heart",
+      "accent": "US female",
+      "blurb": "warm, steady storytelling voice",
+      "file": "af_heart.mp3",
+      "seconds": 10.8
+    },
+    {
+      "voice": "af_bella",
+      "accent": "US female",
+      "blurb": "bright and clear, a little energetic",
+      "file": "af_bella.mp3",
+      "seconds": 11.2
+    },
+    {
+      "voice": "af_nicole",
+      "accent": "US female",
+      "blurb": "soft, gentle, close-mic feel",
+      "file": "af_nicole.mp3",
+      "seconds": 15.9
+    },
+    {
+      "voice": "af_sarah",
+      "accent": "US female",
+      "blurb": "calm and even, classic narrator",
+      "file": "af_sarah.mp3",
+      "seconds": 10.6
+    },
+    {
+      "voice": "af_aoede",
+      "accent": "US female",
+      "blurb": "polished, slightly deeper",
+      "file": "af_aoede.mp3",
+      "seconds": 10.6
+    },
+    {
+      "voice": "af_kore",
+      "accent": "US female",
+      "blurb": "confident, clear articulation",
+      "file": "af_kore.mp3",
+      "seconds": 11.4
+    },
+    {
+      "voice": "am_michael",
+      "accent": "US male",
+      "blurb": "natural, conversational",
+      "file": "am_michael.mp3",
+      "seconds": 12.4
+    },
+    {
+      "voice": "am_fenrir",
+      "accent": "US male",
+      "blurb": "low and calm, documentary weight",
+      "file": "am_fenrir.mp3",
+      "seconds": 10.8
+    },
+    {
+      "voice": "am_onyx",
+      "accent": "US male",
+      "blurb": "deep, resonant movie-trailer tone",
+      "file": "am_onyx.mp3",
+      "seconds": 12.3
+    },
+    {
+      "voice": "am_puck",
+      "accent": "US male",
+      "blurb": "warm, friendly storyteller",
+      "file": "am_puck.mp3",
+      "seconds": 11.1
+    },
+    {
+      "voice": "am_adam",
+      "accent": "US male",
+      "blurb": "straightforward, news-anchor clarity",
+      "file": "am_adam.mp3",
+      "seconds": 10.7
+    },
+    {
+      "voice": "bf_emma",
+      "accent": "UK female",
+      "blurb": "elegant British narration",
+      "file": "bf_emma.mp3",
+      "seconds": 10.7
+    },
+    {
+      "voice": "bf_alice",
+      "accent": "UK female",
+      "blurb": "crisp and articulate",
+      "file": "bf_alice.mp3",
+      "seconds": 11.9
+    },
+    {
+      "voice": "bm_george",
+      "accent": "UK male",
+      "blurb": "classic BBC-style documentary",
+      "file": "bm_george.mp3",
+      "seconds": 12.8
+    },
+    {
+      "voice": "bm_lewis",
+      "accent": "UK male",
+      "blurb": "deep, measured British voice",
+      "file": "bm_lewis.mp3",
+      "seconds": 12.2
+    },
+    {
+      "voice": "bm_daniel",
+      "accent": "UK male",
+      "blurb": "natural British, relaxed pace",
+      "file": "bm_daniel.mp3",
+      "seconds": 11.3
+    }
+  ]
+}
