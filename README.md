@@ -7,6 +7,7 @@
 Real-time, fully procedural, rendered with Three.js **WebGPU + TSL** — no 3D models, no image
 textures, no audio files. Every rock, ripple, leaf, bird and bell of sound is generated at runtime.
 
+[![Live demo](https://img.shields.io/badge/live%20demo-great--waterfall.devs.surf-8fd18f?style=flat-square)](https://great-waterfall.devs.surf/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-f0b45a?style=flat-square)](LICENSE)
 [![Three.js 0.185.1](https://img.shields.io/badge/three.js-0.185.1-1a1a1a?style=flat-square)](https://www.npmjs.com/package/three/v/0.185.1)
 [![WebGPU + TSL](https://img.shields.io/badge/renderer-WebGPU%20%2B%20TSL-4f6fd8?style=flat-square)](#built-in-six-stages)
@@ -14,7 +15,7 @@ textures, no audio files. Every rock, ripple, leaf, bird and bell of sound is ge
 [![Making-of film](https://img.shields.io/badge/film-2%20min%2019%20s-f0b45a?style=flat-square)](#watch-the-film)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-8fd18f?style=flat-square)](CONTRIBUTING.md)
 
-[Watch the film](#watch-the-film) · [Gallery](#gallery) · [Run it locally](#run-it-locally) · [Controls](#controls) · [How it was built](#built-in-six-stages) · [Making-of pipeline](#the-making-of-film)
+**[▶ Live demo](https://great-waterfall.devs.surf/)** · [Watch the film](#watch-the-film) · [Gallery](#gallery) · [Run it locally](#run-it-locally) · [Controls](#controls) · [How it was built](#built-in-six-stages) · [Making-of pipeline](#the-making-of-film)
 
 <img src="docs/screenshots/hero.jpg" alt="MistFall at golden hour: a waterfall drops from a vine-covered cliff into a clear round pond, framed by blossom trees and tall grass" width="100%">
 
@@ -83,6 +84,18 @@ per-stage engineering notes, numbers and verification for every system.
 
 ## Run it locally
 
+### Live demo
+
+| Host | URL | Notes |
+| --- | --- | --- |
+| **devs.surf** (primary) | **<https://great-waterfall.devs.surf/>** | Served from this repo at a custom subdomain |
+| **Vercel** | <https://mistfall-ten.vercel.app> | Same static build, automatic deploys from `main` |
+
+Open either in a current desktop **Chrome or Edge** with WebGPU and hardware acceleration. If the
+device cannot hold **10 fps** the page pauses the valley and offers the making-of film instead (see
+[Slow device?](#slow-device-the-film-takes-over)); on a device without WebGPU the error card carries
+the same film button.
+
 ### Requirements
 
 - **Node.js 20+** (developed on Node 22) and npm.
@@ -119,15 +132,38 @@ There is no backend, no `.env`, no API key. To put it online, deploy `dist/` to 
 | `?rain=` | `0` – `1` | Start with rain at that strength (streaks, splashes, wet rock, ripples, rain sound) |
 | `?night=` | `0` – `1` | Start at that daylight level: `0` golden hour → `1` moonlit night |
 | `?noao=1` `?nogodrays=1` `?nodof=1` `?nobloom=1` `?nograde=1` `?noautoexp=1` | — | Switch off a single post effect for A/B comparison |
-| `?capture=1` | — | Hide the interface and load the deterministic capture API used for the making-of footage |
+| `?capture=1` | — | Hide the interface and load the deterministic capture API used for the making-of footage (wins over `?film=1`) |
+| `?film=1` | — | Skip WebGPU entirely and show the making-of film from the Internet Archive straight away |
+| `?fallback=0` | — | Switch off the low-FPS film fallback and stay in the live valley at any frame rate |
+| `?fpsmin=` | number | Override the 10 fps threshold for the fallback (handy for testing, e.g. `?fpsmin=9999` forces it) |
 
 Try `http://localhost:5173/?rain=0.8&night=0.55` for a rainy blue hour.
+
+### Slow device? The film takes over
+
+MistFall is a full WebGPU scene, so phones, integrated GPUs and remote desktops can struggle. After
+a 5 second warm-up (shader compilation does not count), the app measures real render throughput over
+4 second windows. If the average drops **below 10 fps**, it pauses the valley and the soundscape —
+without touching your saved volume or mute settings — and opens **MistFall — The Making of** from
+the [Internet Archive](https://archive.org/details/mistfall-uzairdeveloper223) in a full-screen
+dialog, with the measured frame rate in the explanation.
+
+- **Try MistFall anyway** (or `Esc`) resumes the valley and keeps the fallback off for that page
+  load. **Open on the Internet Archive** goes to the item page.
+- The watchdog stops after about 50 seconds from load (a 5 s warm-up, a 4 s window, then 40 s more
+  of windows), so a later, deliberately heavy setting (rain + night + full effects) will not eject
+  you mid-exploration.
+- On a device without WebGPU, the error card has a **▶ Watch the making-of film instead** button that
+  opens the same dialog.
+- The Archive player is only loaded when the dialog opens, and `?fallback=0` disables the watchdog
+  completely. Thresholds live in `CONFIG.fallback` in [`src/config.js`](src/config.js); the logic is
+  in [`src/filmFallback.js`](src/filmFallback.js).
 
 ### Console playground
 
 `window.__mistfall` exposes the live systems (`renderer`, `scene`, `camera`, `controls`, `config`,
 `sky`, `water`, `vegetation`, `weather`, `particles`, `creatures`, `rainbow`, `post`, `dayNight`,
-`director`, `soundscape`, `interface`):
+`director`, `soundscape`, `interface`, `film`):
 
 ```js
 __mistfall.weather.setRain(1);     // rain on
@@ -147,7 +183,8 @@ __mistfall.config.post.bloom.enabled; // inspect any tunable (see src/config.js)
 | `M` | Mute / unmute the soundscape (the first click or key starts audio) |
 | `H` | Hide / show the whole interface |
 | `R` | Rain on / off |
-| `Esc` | Leave photo mode, close the settings panel, or bring a hidden interface back |
+| `Esc` | Leave photo mode, close the settings panel, bring a hidden interface back, or dismiss the film fallback and return to the valley |
+| Film fallback dialog | Opens by itself below 10 fps (or with `?film=1`); **Try MistFall anyway** / `Esc` returns to the valley, **Open on the Internet Archive** leaves for the item page |
 | Settings panel (top-right dock) | **Sound** ambience + volume · **Atmosphere** rain switch + daylight slider (Golden hour → Dusk → Blue hour → Moonlit night) · **Viewpoints** preset grid + auto-tour · **Effects** AO, god rays, DOF, bloom, film grade, auto exposure |
 | Resolution menu (top HUD) | Render scale from 100% down to 35% for slower GPUs |
 
@@ -227,6 +264,7 @@ MistFall/
 ├── src/
 │   ├── main.js                  # WebGPU boot, adapter probe, stage wiring, render loop
 │   ├── config.js                # every tunable in one place
+│   ├── filmFallback.js          # low-FPS watchdog + making-of film dialog from the Internet Archive
 │   ├── camera.js · capture.js   # orbit rig · deterministic ?capture=1 timeline
 │   ├── terrain/                 # cliff, valley, boulders, rock textures, TSL rock material, layout
 │   ├── water/                   # pond/stream/brook field & material, waterfall, compute ripple sim

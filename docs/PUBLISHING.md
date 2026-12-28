@@ -102,6 +102,9 @@ go back to the placeholder. The only thing it edits is the block between the `wa
 Verify the result in a private/incognito window: the poster must show, and clicking it must open
 the film without a sign-in prompt.
 
+> > The film is currently hosted at <https://archive.org/details/mistfall-uzairdeveloper223>; the README
+> poster links there and the low-FPS fallback embeds `https://archive.org/embed/mistfall-uzairdeveloper223`.
+
 > The film file itself should also be attached to the GitHub release (optional): `gh release upload
 > v0.1.0 making-of/editor/out/mistfall-making-of.mp4` gives people a direct download without
 > touching git history. Never `git add` it.
@@ -110,6 +113,18 @@ the film without a sign-in prompt.
 
 The app is a plain static site (`npm run build` → `dist/`), so any static host works.
 
+### Where it is live
+
+| Host | URL | Role |
+| --- | --- | --- |
+| **devs.surf** | **<https://great-waterfall.devs.surf/>** | Primary — set as the repository's **Website** field and linked from the README |
+| **Vercel** | <https://mistfall-ten.vercel.app> | Mirror — deploys from `main` through `vercel.json` |
+
+The devs.surf subdomain is `great-waterfall` on purpose: the first choice, `mistfall`, was rejected
+under their terms (likely a name collision), and the project name stayed in the path of the app
+itself. Both hosts serve the same static bundle, so a push to `main` updates both; the low-FPS
+film fallback (below) ships with the next deploy.
+
 ### Vercel (configured in `vercel.json`)
 
 1. [vercel.com/new](https://vercel.com/new) → **Import Git Repository** →
@@ -117,9 +132,25 @@ The app is a plain static site (`npm run build` → `dist/`), so any static host
 2. Framework preset **Vite** is detected; build command `npm run build`, output directory `dist` —
    already declared in [`vercel.json`](../vercel.json), so you can accept the defaults.
 3. **Deploy**. Every push to `main` now redeploys automatically.
-4. Once you have the URL (e.g. `https://mistfall-….vercel.app`), add it to the repository:
-   `gh repo edit uzairdeveloper223/MistFall --homepage https://your-url` and put a
-   **Live demo** link at the top of `README.md`.
+4. To point the repository's **Website** field at a different URL:
+   `gh repo edit uzairdeveloper223/MistFall --homepage https://your-url`.
+
+### Slow devices: the film fallback
+
+The app ships with its own safety net for weak GPUs (`src/filmFallback.js`, tunables in
+`CONFIG.fallback` in `src/config.js`). It does not depend on the host:
+
+- After a 5 s warm-up, render throughput is averaged over 4 s windows for about 50 s. A window below
+  **10 fps** pauses the loop and the soundscape and opens **MistFall — The Making of** in a dialog,
+  embedded from `https://archive.org/embed/mistfall-uzairdeveloper223`.
+- If the device has no WebGPU at all, the error card's **▶ Watch the making-of film instead** button
+  opens the same dialog.
+- `?film=1` skips WebGPU and opens the film immediately; `?fallback=0` disables the watchdog;
+  `?fpsmin=<n>` overrides the threshold for testing. `?capture=1` always wins over `?film=1`, so the
+  making-of capture pipeline is unaffected.
+
+The embed URL lives in `CONFIG.fallback.embed` and the link targets in `CONFIG.fallback.details` —
+change both if the film ever moves to another Internet Archive item.
 
 ### GitHub Pages
 
@@ -154,7 +185,11 @@ gh release create v0.1.0 --title "MistFall 0.1.0" --generate-notes
 
 - [ ] CI is green on `main`
 - [ ] README poster link opens the externally hosted film (incognito test)
-- [ ] Live demo URL is in the repository's **Website** field and in the README
+- [ ] Live demo URLs in the README respond and serve the newest build
+      (`https://great-waterfall.devs.surf/` and `https://mistfall-ten.vercel.app/`)
+- [ ] Live demo URL is in the repository's **Website** field
+- [ ] Fallback dialog loads the film on both hosts: open `…?film=1` and confirm the Archive player
+      appears; open `…?fallback=0` and confirm the valley runs without the watchdog
 - [ ] GitHub Pages (if used) serves the app
 - [ ] Repository topics set: `threejs`, `webgpu`, `tsl`, `procedural-generation`, `creative-coding`,
       `shaders`, `vite`, `remotion`

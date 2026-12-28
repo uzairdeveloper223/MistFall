@@ -6,7 +6,28 @@ All notable changes to MistFall are recorded here. The format follows
 
 ## [Unreleased]
 
-_Nothing yet — open a pull request and add your change under the right heading._
+### Added
+
+- **Low-FPS film fallback** ([`src/filmFallback.js`](src/filmFallback.js), `CONFIG.fallback`): after a
+  5 s warm-up the app averages render throughput over 4 s windows; below 10 fps it pauses the loop
+  and the soundscape (without changing saved mute/volume), opens **MistFall — The Making of** from
+  the Internet Archive in a dialog, and offers **Try MistFall anyway** / `Esc` to resume the valley
+  for the rest of the page load.
+- Devices without WebGPU get a **▶ Watch the making-of film instead** button on the error card.
+- URL switches `?film=1` (skip WebGPU, open the film immediately), `?fallback=0` (disable the
+  watchdog) and `?fpsmin=<n>` (override the threshold for testing). `?capture=1` still wins over
+  `?film=1`.
+- Live demo links in the README: <https://great-waterfall.devs.surf/> (devs.surf, primary) and
+  <https://mistfall-ten.vercel.app> (Vercel).
+- `soundscape.pause()` / `soundscape.resume()` — suspend and resume the AudioContext without
+  touching `localStorage`.
+
+### Changed
+
+- README film poster now links to the Internet Archive item
+  (<https://archive.org/details/mistfall-uzairdeveloper223>); `tools/set-video-url.mjs` canonicalises
+  Internet Archive storage-node and `/download/` URLs to the item's details page.
+- Keyboard shortcuts are ignored while the film fallback dialog is open.
 
 ## [0.1.0] - 2026-12-28
 
