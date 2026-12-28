@@ -63,7 +63,11 @@ function describe(raw) {
     const id = u.searchParams.get('v') || seg(/^\/(?:shorts|live|embed)\/([\w-]{6,})/);
     if (id) return { where: 'YouTube', href: `https://www.youtube.com/watch?v=${id}`, label: 'Watch on YouTube' };
   }
-  if (host === 'archive.org') {
+  if (host === 'archive.org' || host.endsWith('.archive.org')) {
+    // details/<item>, download/<item>/<file> and the ia######.us.archive.org/<n>/items/<item>/<file>
+    // storage nodes all point at the same item — always link the item page, which has the player.
+    const item = seg(/^\/\d+\/items\/([^/]+)/) || seg(/^\/download\/([^/]+)/) || seg(/^\/details\/([^/]+)/);
+    if (item) return { where: 'the Internet Archive', href: `https://archive.org/details/${item}`, label: 'Watch on the Internet Archive' };
     return { where: 'the Internet Archive', href: u.href, label: 'Watch on the Internet Archive' };
   }
   if (host === 'streamable.com') {
