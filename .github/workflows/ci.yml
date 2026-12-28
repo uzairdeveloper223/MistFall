@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Check bundle contents
+        run: |
+          test -f dist/index.html
+          test -f dist/assets/hdri/industrial_golden_1k.hdr
+          test -n "$(find dist/assets -name '*.js' | head -1)"
+          du -sh dist
+          cat dist/index.html | grep -q 'MistFall'
+
+      - name: Upload bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: mistfall-dist
+          path: dist
+          retention-days: 7
+
+  editor:
+    name: Making-of editor (placeholder audio + timeline)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: making-of/editor
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: making-of/editor/package-lock.json
+
+      - name: Install editor dependencies
+        run: npm ci
+
+      - name: Generate placeholder narration and measure it
+        run: npm run audio
+
+      - name: Timeline sanity check
+        run: |
+          node --input-type=module -e "
+            import { computeTimeline } from './src/timeline.js';
+            const t = computeTimeline();
+            console.log('timeline:', t.totalSeconds.toFixed(2) + 's', t.totalFrames + ' frames',
+                        '| part 1:', t.part1Seconds.toFixed(2) + 's',
+                        '| footage:', t.footage.seconds + 's',
+                        '| stills:', t.chapters.reduce((n, c) => n + c.stills.length, 0));
+            if (!(t.totalSeconds > 60)) throw new Error('timeline unexpectedly short');
+            if (t.footage.seconds !== 60) throw new Error('footage must stay 60 s');
+            const stills = t.chapters.reduce((n, c) => n + c.stills.length, 0);
+            if (stills < 37) throw new Error('expected 37 story stills, got ' + stills);
+          "
+      - name: Syntax-check editor scripts
+        run: for f in scripts/*.mjs; do node --check "$f"; done
+
+  docs:
+    name: Docs links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check relative links and images in Markdown
+        run: node tools/check-docs.mjs
