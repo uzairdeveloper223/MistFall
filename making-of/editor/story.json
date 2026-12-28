@@ -1,0 +1,305 @@
+{
+  "fps": 30,
+  "chapters": [
+    {
+      "id": "title",
+      "lines": [
+        "intro-1",
+        "intro-2"
+      ],
+      "minDuration": 9.0,
+      "stills": []
+    },
+    {
+      "id": "stage1",
+      "number": "01",
+      "title": "Terrain, camera, sky",
+      "lines": [
+        "stage1-a",
+        "stage1-b"
+      ],
+      "minDuration": 11.0,
+      "stills": [
+        {
+          "src": "opencode/mistfall-shot1.png",
+          "caption": "First WebGPU test — a blank frame.",
+          "tone": "fail"
+        },
+        {
+          "src": "opencode/s1-a.png",
+          "caption": "First terrain pass.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s1-b.png",
+          "caption": "Water plane and river cut.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s1-boulder.png",
+          "caption": "Placing boulders.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s1-probe-nonormal.png",
+          "caption": "Debug probe — checking normals.",
+          "tone": "fail"
+        },
+        {
+          "src": "artifacts/stage1.png",
+          "caption": "Agreed: hero cliff and valley fog.",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "id": "stage2",
+      "number": "02",
+      "title": "Water",
+      "lines": [
+        "stage2-a"
+      ],
+      "minDuration": 10.5,
+      "stills": [
+        {
+          "src": "opencode/s2-a.png",
+          "caption": "First water pass — a flat ribbon.",
+          "tone": "fail"
+        },
+        {
+          "src": "opencode/s2-glint.png",
+          "caption": "Testing the glint on the pool.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s2-lip-b2.png",
+          "caption": "Reworking the lip — iteration 2.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s2-top-b4.png",
+          "caption": "Looking upstream.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s2-preview-plunge.png",
+          "caption": "Plunge and pool.",
+          "tone": "mid"
+        },
+        {
+          "src": "artifacts/stage2.png",
+          "caption": "Agreed: ripples, foam, wet rock.",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "id": "stage3",
+      "number": "03",
+      "title": "Forest",
+      "lines": [
+        "stage3-a"
+      ],
+      "minDuration": 10.5,
+      "stills": [
+        {
+          "src": "opencode/s3-ground-1.png",
+          "caption": "Lilies first — no forest yet.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s3-hero-1.png",
+          "caption": "First trees planted.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s3-hero-4.png",
+          "caption": "More canopy, more depth.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s3-meadow-3.png",
+          "caption": "Meadow detail — 8,000+ grass clumps.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s3-blossom.png",
+          "caption": "Blossom in full flower.",
+          "tone": "mid"
+        },
+        {
+          "src": "artifacts/stage3.png",
+          "caption": "Agreed: the valley fills in.",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "id": "stage4",
+      "number": "04",
+      "title": "Life",
+      "lines": [
+        "stage4-a"
+      ],
+      "minDuration": 10.0,
+      "stills": [
+        {
+          "src": "opencode/dbg-streak.png",
+          "caption": "Debug pass on the waterfall streaks.",
+          "tone": "fail"
+        },
+        {
+          "src": "opencode/look-koi.png",
+          "caption": "Koi, first look.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/look-koitest.png",
+          "caption": "Koi, petals and lilies.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/look-petals.png",
+          "caption": "Petals on the pool.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/look-bf.png",
+          "caption": "Butterflies and blossom.",
+          "tone": "mid"
+        },
+        {
+          "src": "artifacts/stage4.png",
+          "caption": "Agreed: petals, koi, butterflies, birds.",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "id": "stage5",
+      "number": "05",
+      "title": "Light & lens",
+      "lines": [
+        "stage5-a",
+        "stage5-b"
+      ],
+      "minDuration": 11.0,
+      "stills": [
+        {
+          "src": "opencode/mv-hero.png",
+          "caption": "First sky model — flat lavender bands.",
+          "tone": "fail"
+        },
+        {
+          "src": "opencode/ae-dark.png",
+          "caption": "Auto exposure, early tuning.",
+          "tone": "fail"
+        },
+        {
+          "src": "opencode/s5-sun-f.png",
+          "caption": "Chasing the sun shaft.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s5-up-nobloom=1.png",
+          "caption": "Bloom off — the difference shows.",
+          "tone": "fail"
+        },
+        {
+          "src": "opencode/s5-up-nodof=1.png",
+          "caption": "Depth of field off.",
+          "tone": "mid"
+        },
+        {
+          "src": "artifacts/stage5.png",
+          "caption": "Agreed: golden hour, bloom and grade.",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "id": "stage6",
+      "number": "06",
+      "title": "Sound & controls",
+      "lines": [
+        "stage6-a",
+        "cue"
+      ],
+      "minDuration": 10.5,
+      "stills": [
+        {
+          "src": "opencode/s6-view-0-golden.png",
+          "caption": "Six viewpoints.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s6-view-1-lakeside.png",
+          "caption": "Lakeside rocks.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s6-rain-golden.png",
+          "caption": "Rain switch on.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s6-dusk-038-golden.png",
+          "caption": "Dusk — sliding the daylight.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s6-blue-070-overlook.png",
+          "caption": "Blue hour.",
+          "tone": "mid"
+        },
+        {
+          "src": "opencode/s6-night-100-lakeside.png",
+          "caption": "Moonlit night.",
+          "tone": "mid"
+        },
+        {
+          "src": "artifacts/stage6.png",
+          "caption": "Agreed: sound, controls, photo mode.",
+          "tone": "ok"
+        }
+      ]
+    }
+  ],
+  "footage": {
+    "file": "footage.mp4",
+    "audio": "audio/soundscape.wav",
+    "seconds": 60,
+    "lines": [
+      {
+        "id": "footage-1",
+        "at": 1.0
+      },
+      {
+        "id": "footage-2",
+        "at": 9.3
+      },
+      {
+        "id": "footage-3",
+        "at": 17.9
+      },
+      {
+        "id": "footage-4",
+        "at": 27.6
+      },
+      {
+        "id": "footage-5",
+        "at": 43.4
+      },
+      {
+        "id": "footage-6",
+        "at": 56.2
+      }
+    ]
+  },
+  "endCard": {
+    "seconds": 4.0,
+    "title": "MistFall",
+    "subtitle": "Built in six stages, in the browser.",
+    "meta": "three.js WebGPU + TSL · procedural sky, water, forest, creatures and sound · one CC0 HDRI"
+  }
+}
