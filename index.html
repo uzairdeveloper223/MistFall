@@ -284,6 +284,16 @@
             </div>
           </div>
           <div class="film-stage">
+            <!-- Loading scene shown while the Internet Archive embed fetches: poster still, spinner and status. -->
+            <div id="film-loading" class="film-loading" role="status" aria-live="polite">
+              <img id="film-poster" class="film-loading-art" alt="" decoding="async" />
+              <div class="film-loading-scrim" aria-hidden="true"></div>
+              <div class="film-loading-copy">
+                <span class="film-spinner" aria-hidden="true"></span>
+                <p class="film-loading-title">Loading the film</p>
+                <p id="film-loading-note" class="film-loading-note">Fetching the player and stream from the Internet Archive…</p>
+              </div>
+            </div>
             <iframe
               id="film-player"
               title="MistFall — The Making of (2 min 19 s)"

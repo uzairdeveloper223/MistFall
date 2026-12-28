@@ -12,7 +12,12 @@
  *
  * This module only touches the overlay and counts frames; main.js pauses the render loop and the
  * soundscape through the onShow / onResume callbacks.
+ *
+ * The stage shows a loading scene (bundled poster still + spinner + status copy) while the Internet
+ * Archive embed fetches; it fades away when the iframe's own load event fires. If loading drags on,
+ * the status copy changes to explain and point at the direct Archive link.
  */
+import stillUrl from './assets/film-still.jpg';
 
 export function createFilmFallback({
   minFps = 10,
@@ -34,6 +39,17 @@ export function createFilmFallback({
   const liveLink = $('film-live');
   const linkEl = $('film-link');
   const hintEl = $('film-hint');
+  const loadingEl = $('film-loading');
+  const loadingNote = $('film-loading-note');
+  const posterEl = $('film-poster');
+
+  const LOADING_COPY = {
+    initial: 'Fetching the player and stream from the Internet Archive…',
+    slow: 'Still loading — the Internet Archive player can take a few seconds on a slow connection.',
+    stalled: 'This is taking longer than usual. You can open the film directly on the Internet Archive with the button above.',
+  };
+  const SLOW_AFTER_MS = 7000;
+  const STALLED_AFTER_MS = 22000;
 
   const warmupMs = Math.max(0, warmupSeconds) * 1000;
   const windowMs = Math.max(1, windowSeconds) * 1000;
@@ -47,6 +63,52 @@ export function createFilmFallback({
   const m = { active: false, last: 0, warmupEnd: 0, windowEnd: 0, until: 0, frames: 0, resync: false };
 
   if (linkEl) linkEl.href = details;
+  // The loading-still is bundled with the app (hashed by Vite) but only requested the first time
+  // the dialog opens, so a normal visit to the valley does not download it.
+  function ensureStill() {
+    if (posterEl && !posterEl.getAttribute('src')) posterEl.src = stillUrl;
+  }
+
+  /* ------------------------------------------------------------------ loading scene */
+
+  let awaitingLoad = false;
+  let slowTimer = 0;
+  let stalledTimer = 0;
+
+  function clearLoadTimers() {
+    clearTimeout(slowTimer);
+    clearTimeout(stalledTimer);
+    slowTimer = 0;
+    stalledTimer = 0;
+  }
+
+  function startLoading() {
+    if (!loadingEl) return;
+    clearLoadTimers();
+    awaitingLoad = true;
+    if (loadingNote) loadingNote.textContent = LOADING_COPY.initial;
+    loadingEl.classList.remove('is-done');
+    slowTimer = setTimeout(() => {
+      if (awaitingLoad && loadingNote) loadingNote.textContent = LOADING_COPY.slow;
+    }, SLOW_AFTER_MS);
+    stalledTimer = setTimeout(() => {
+      if (awaitingLoad && loadingNote) loadingNote.textContent = LOADING_COPY.stalled;
+    }, STALLED_AFTER_MS);
+  }
+
+  function finishLoading() {
+    awaitingLoad = false;
+    clearLoadTimers();
+    if (loadingEl) loadingEl.classList.add('is-done');
+  }
+
+  // The iframe fires `load` for the embed page (and for about:blank when closing). Only the embed
+  // load while we are waiting counts — cross-origin, so the player's own buffering is not visible.
+  player?.addEventListener('load', () => {
+    if (!awaitingLoad) return;
+    if (player.getAttribute('src') !== embed) return;
+    finishLoading();
+  });
 
   /* ------------------------------------------------------------------ watchdog */
 
@@ -153,10 +215,15 @@ export function createFilmFallback({
     if (liveLink) liveLink.hidden = !forced;
     if (liveLink) liveLink.href = liveHref();
 
+    ensureStill();
     overlay.hidden = false;
     document.body.classList.add('film-mode');
-    // Load the third-party player only when the film is actually shown.
-    if (player && player.getAttribute('src') !== embed) player.setAttribute('src', embed);
+    // Load the third-party player only when the film is actually shown; the loading scene covers
+    // the stage until the embed has loaded.
+    if (player && player.getAttribute('src') !== embed) {
+      startLoading();
+      player.setAttribute('src', embed);
+    }
 
     if (first && onShow) onShow(kind, fps);
     // Move focus into the card so keyboard and screen-reader users land on the dialog.
@@ -166,6 +233,8 @@ export function createFilmFallback({
   function close() {
     if (!open) return;
     open = false;
+    awaitingLoad = false;
+    clearLoadTimers();
     if (overlay) overlay.hidden = true;
     document.body.classList.remove('film-mode');
     // Stop playback: dropping the embed document halts the video and its audio.
@@ -207,6 +276,7 @@ export function createFilmFallback({
     close,
     play() { show({ kind: 'forced', canRetry: false }); },
     get open() { return open; },
+    get loading() { return awaitingLoad; },
     get monitoring() { return m.active && autoArmed; },
     get threshold() { return threshold; },
   };
