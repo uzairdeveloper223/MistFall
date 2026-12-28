@@ -1,0 +1,11 @@
+# generated / big media — recreate with the scripts in scripts/ and ../README.md
+node_modules/
+out/
+colab-log/
+public/footage.mp4
+public/audio/soundscape.wav
+public/audio/narration/
+src/narration.json
+
+# public/story/ IS committed (37 prepared stills, 1600×900 JPEG): it lets anyone
+# render the film without the raw development screenshots.

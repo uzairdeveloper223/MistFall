@@ -1,0 +1,21 @@
+{
+  "name": "mistfall-making-of",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Remotion editor for the MistFall making-of film (runs locally on the laptop; the Colab T4 only renders footage + soundscape + cloned narration)",
+  "scripts": {
+    "studio": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx MakingOf out/mistfall-making-of.mp4 --codec=h264 --crf=16 --audio-bitrate=256k",
+    "render:part1": "remotion render src/index.jsx PartOne out/mistfall-making-of-part1.mp4 --codec=h264 --crf=16",
+    "stills": "node scripts/render-stills.mjs",
+    "audio": "node scripts/prepare-audio.mjs",
+    "import": "node scripts/import-colab-output.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.551"
+  }
+}
