@@ -403,6 +403,8 @@ export function createInterface({ soundscape, weather, dayNight, director, effec
 
   function onKeyDown(e) {
     if (e.defaultPrevented) return;
+    // The low-FPS film fallback owns the keyboard while it is open (Esc resumes the valley there).
+    if (document.body.classList.contains('film-mode')) return;
 
     if (e.key === 'Escape') {
       if (state.photo) { exitPhoto(); e.preventDefault(); return; }

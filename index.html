@@ -157,7 +157,41 @@
           <p class="fatal-kicker">Rendering unavailable</p>
           <h1 id="fatal-title">WebGPU is required</h1>
           <p id="fatal-detail" class="fatal-detail"></p>
-          <p class="fatal-foot">MistFall uses Three.js WebGPURenderer, TSL and compute shaders only — there is no WebGL fallback.</p>
+          <div class="fatal-actions">
+            <button id="fatal-film" type="button" class="fatal-film">▶ Watch the making-of film instead</button>
+          </div>
+          <p class="fatal-foot">MistFall uses Three.js WebGPURenderer, TSL and compute shaders only — there is no WebGL fallback. The 2 min 19 s film is hosted on the Internet Archive.</p>
+        </div>
+      </section>
+
+      <!-- Low-FPS fallback: offered when the valley cannot hold 10 fps (src/filmFallback.js).
+           The Internet Archive player is loaded only when this overlay is shown. -->
+      <section id="film" class="film" hidden role="dialog" aria-modal="true" aria-labelledby="film-title" aria-describedby="film-reason">
+        <div class="film-card">
+          <div class="film-head">
+            <div class="film-copy">
+              <p class="film-kicker">MistFall · making-of film</p>
+              <h1 id="film-title" class="film-title" tabindex="-1">MistFall — The Making of</h1>
+              <p id="film-reason" class="film-reason"></p>
+            </div>
+            <div class="film-actions">
+              <button id="film-retry" type="button" class="film-btn film-btn-primary" hidden>Try MistFall anyway</button>
+              <a id="film-live" class="film-btn" href="./" hidden>Open the live valley ↗</a>
+              <a id="film-link" class="film-btn film-btn-quiet" href="https://archive.org/details/mistfall-uzairdeveloper223" target="_blank" rel="noopener noreferrer">Open on the Internet Archive ↗</a>
+            </div>
+          </div>
+          <div class="film-stage">
+            <iframe
+              id="film-player"
+              title="MistFall — The Making of (2 min 19 s)"
+              allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+              referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
+          </div>
+          <p class="film-foot">
+            2 min 19 s · 1920×1080 · narrated and edited from this project · hosted on the Internet Archive.
+            <span id="film-hint">The valley is still running underneath — Esc or “Try MistFall anyway” brings it back.</span>
+          </p>
         </div>
       </section>
     </div>

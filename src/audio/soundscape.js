@@ -203,6 +203,18 @@ export function createSoundscape({ camera, weather, wind, waterfallImpact, pondC
     save();
   }
 
+  /** Suspend audio output without touching the stored mute / volume settings (film fallback). */
+  async function pause() {
+    if (!ctx || offline || !started) return;
+    try { if (ctx.state === 'running') await ctx.suspend(); } catch { /* ignore */ }
+  }
+
+  /** Undo pause(). Safe to call when audio was never started. */
+  async function resume() {
+    if (!ctx || offline || !started) return;
+    try { if (ctx.state === 'suspended') await ctx.resume(); } catch { /* ignore */ }
+  }
+
   /* ------------------------------------------------------------ event voices */
 
   function tone(t0, dur, f0, f1, peak, panner) {
@@ -419,7 +431,7 @@ export function createSoundscape({ camera, weather, wind, waterfallImpact, pondC
   }
 
   return {
-    start, toggle, setVolume, setMuted, update, beginOffline, setOfflineTime, renderOffline,
+    start, toggle, setVolume, setMuted, pause, resume, update, beginOffline, setOfflineTime, renderOffline,
     get state() {
       return { started, muted, volume, failed, context: ctx ? ctx.state : 'none', offline };
     },

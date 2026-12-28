@@ -668,6 +668,17 @@ export const CONFIG = {
     birdMin: 2.4, birdMax: 6.8,
   },
 
+  // Low-FPS fallback (src/filmFallback.js): if the valley cannot hold `minFps` after a warm-up,
+  // offer the making-of film hosted on the Internet Archive instead of a slideshow.
+  fallback: {
+    minFps: 10,
+    warmupSeconds: 5,      // shader compilation and first uploads do not count
+    windowSeconds: 4,      // frames are averaged over a real window, not a single slow frame
+    monitorSeconds: 40,    // stop watching after this long (extra windows after the first)
+    embed: 'https://archive.org/embed/mistfall-uzairdeveloper223',
+    details: 'https://archive.org/details/mistfall-uzairdeveloper223',
+  },
+
   debug: {
     showFps: true,
     logRenderer: true,

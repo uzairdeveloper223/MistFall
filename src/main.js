@@ -28,6 +28,7 @@ import { createCameraDirector } from './ui/cameraDirector.js';
 import { createInterface } from './ui/interface.js';
 import { streamCenter } from './terrain/layout.js';
 import { setFoliageNight } from './vegetation/nightLight.js';
+import { createFilmFallback } from './filmFallback.js';
 
 const $ = (id) => document.getElementById(id);
 const loadingEl = $('loading');
@@ -35,6 +36,24 @@ const loadingStatus = $('loading-status');
 const fatalEl = $('fatal');
 const fpsEl = $('fps');
 const statsInfoEl = $('stats-info');
+
+// URL switches, read once before anything boots. `?capture=1` always wins over `?film=1`.
+const urlParams = new URLSearchParams(window.location.search);
+const captureMode = urlParams.get('capture') === '1';
+const forceFilm = urlParams.get('film') === '1' && !captureMode;
+const fallbackOff = urlParams.get('fallback') === '0';
+const fpsMinParam = parseFloat(urlParams.get('fpsmin'));
+
+let filmHooks = null;
+const film = createFilmFallback({
+  ...CONFIG.fallback,
+  auto: !fallbackOff,
+  minFps: Number.isFinite(fpsMinParam) && fpsMinParam >= 0 ? fpsMinParam : CONFIG.fallback.minFps,
+  onShow: (kind, fps) => filmHooks?.show?.(kind, fps),
+  onResume: () => filmHooks?.resume?.(),
+});
+// Available from the very first paint, including on the fatal card and the `?film=1` fast path.
+window.__mistfall = { ...(window.__mistfall || {}), film };
 
 function setStatus(text) {
   if (loadingStatus) loadingStatus.textContent = text;
@@ -49,6 +68,13 @@ function showFatal(title, detail) {
   }
   document.body.classList.add('has-fatal');
 }
+
+// Devices without WebGPU can still watch the making-of film from the fatal card.
+$('fatal-film')?.addEventListener('click', () => {
+  if (fatalEl) fatalEl.hidden = true;
+  document.body.classList.remove('has-fatal');
+  film.show({ kind: 'fatal', canRetry: false });
+});
 
 function nextPaint() {
   return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
@@ -98,6 +124,14 @@ function toneMappingConstant(name) {
 }
 
 async function boot() {
+  // `?film=1`: open the making-of film straight away — no WebGPU probe, no valley to build.
+  if (forceFilm) {
+    if (loadingEl) loadingEl.hidden = true;
+    window.__mistfall = { ...(window.__mistfall || {}), film };
+    film.play();
+    return;
+  }
+
   const gpu = await checkWebGPU();
   if (!gpu.ok) {
     showFatal(gpu.title, gpu.detail);
@@ -145,7 +179,6 @@ async function boot() {
   const { camera, controls } = cameraRig;
 
   // Optional URL pre-sets: `?rain=0.8` (0 dry … 1 steady rain) and `?night=0.6` (0 golden hour … 1 night)
-  const urlParams = new URLSearchParams(window.location.search);
   const rainParam = parseFloat(urlParams.get('rain'));
   if (Number.isFinite(rainParam)) CONFIG.weather.rain = Math.min(1, Math.max(0, rainParam));
   const weather = createWeather();
@@ -413,7 +446,7 @@ async function boot() {
   });
 
   // Expose a small debug surface for profiling in the console.
-  window.__mistfall = { renderer, scene, camera, controls, config: CONFIG, sky, water, vegetation, weather, particles, creatures, rainbow, post, dayNight, director, soundscape, interface: ui };
+  window.__mistfall = { renderer, scene, camera, controls, config: CONFIG, sky, water, vegetation, weather, particles, creatures, rainbow, post, dayNight, director, soundscape, interface: ui, film };
 
   /** One simulation step (all Stage 1–6 systems, no drawing). Shared with capture mode. */
   function advance(dt) {
@@ -446,7 +479,7 @@ async function boot() {
 
   // Making-of capture mode (`?capture=1`): no interface, no real-time loop — the page
   // exposes window.__mistfall.capture and waits for a driver (making-of/capture/collect.mjs).
-  if (urlParams.get('capture') === '1') {
+  if (captureMode) {
     document.body.classList.add('capture-mode');
     if (loadingEl) loadingEl.hidden = true;
     const { createCapture } = await import('./capture.js');
@@ -463,6 +496,28 @@ async function boot() {
   let fpsFrames = 0;
   let fpsSince = last;
 
+  // Low-FPS fallback: when the film opens, pause the loop and the soundscape (without touching
+  // the stored mute/volume settings); "Try MistFall anyway" resumes the valley for this page load.
+  filmHooks = {
+    show(kind, fps) {
+      renderer.setAnimationLoop(null);
+      hideLoading();
+      soundscape.pause();
+      if (kind === 'slow') {
+        console.warn(`[MistFall] Rendering at ${fps.toFixed(1)} fps, below the ${film.threshold} fps minimum — paused the valley and opened the making-of film. Add ?fallback=0 to disable this fallback.`);
+      }
+    },
+    resume() {
+      last = performance.now();
+      fpsSince = last;
+      fpsFrames = 0;
+      firstFrame = 2;
+      hideLoading();
+      soundscape.resume();
+      renderer.setAnimationLoop(animate);
+    },
+  };
+
   const loading = loadingEl;
   function hideLoading() {
     if (!loading || loading.hidden) return;
@@ -471,6 +526,7 @@ async function boot() {
   }
 
   function animate(now) {
+    if (film.open) return;
     const dt = Math.min(Math.max((now - last) / 1000, 0.0001), 0.05);
     last = now;
     advance(dt);
@@ -487,6 +543,9 @@ async function boot() {
       fpsFrames = 0;
       fpsSince = now;
     }
+
+    // Watchdog: stops the loop itself (via the show hook) when the average drops below the limit.
+    film.tick(now);
   }
 
   setStatus('Compiling shaders');
@@ -494,6 +553,7 @@ async function boot() {
   renderer.setAnimationLoop(animate);
   last = performance.now();
   fpsSince = last;
+  film.arm(last);
 
   // If pipeline compilation takes longer than expected the overlay keeps the user informed.
   setTimeout(() => { if (firstFrame === 0) setStatus('Still compiling pipelines — dense rock shaders take a moment on first load'); }, 5000);
