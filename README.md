@@ -96,6 +96,15 @@ device cannot hold **10 fps** the page pauses the valley and offers the making-o
 [Slow device?](#slow-device-the-film-takes-over)); on a device without WebGPU the error card carries
 the same film button.
 
+**Link previews & search metadata.** The page in [`index.html`](index.html) carries a canonical URL
+(`https://great-waterfall.devs.surf/`), description, author and keywords, Open Graph and Twitter
+`summary_large_image` tags (with the 1200×630 card `public/og.jpg`, cropped from the real T4 render,
+plus `og:video` pointing at the film on the Internet Archive) and JSON-LD structured data for the
+`WebSite`, the `SoftwareSourceCode` and the `VideoObject`. [`public/robots.txt`](public/robots.txt)
+and [`public/sitemap.xml`](public/sitemap.xml) are served from the site root. If the primary host
+changes, update the absolute URLs in those three files — [`docs/PUBLISHING.md`](docs/PUBLISHING.md#site-metadata--link-previews)
+lists exactly which.
+
 ### Requirements
 
 - **Node.js 20+** (developed on Node 22) and npm.
@@ -155,6 +164,11 @@ dialog, with the measured frame rate in the explanation.
   you mid-exploration.
 - On a device without WebGPU, the error card has a **▶ Watch the making-of film instead** button that
   opens the same dialog.
+- While the Internet Archive player downloads, the stage shows a **loading scene** — the hero still
+  drifting behind a dark scrim, a gold spinner and “Loading the film” with a status line. After 7 s
+  without a load the copy changes to explain that slow connections take a moment, and after 22 s it
+  points at the **Open on the Internet Archive** button; the scene fades out as soon as the embed
+  reports loaded. It is announced to screen readers (`role="status"`).
 - The Archive player is only loaded when the dialog opens, and `?fallback=0` disables the watchdog
   completely. Thresholds live in `CONFIG.fallback` in [`src/config.js`](src/config.js); the logic is
   in [`src/filmFallback.js`](src/filmFallback.js).
@@ -264,7 +278,8 @@ MistFall/
 ├── src/
 │   ├── main.js                  # WebGPU boot, adapter probe, stage wiring, render loop
 │   ├── config.js                # every tunable in one place
-│   ├── filmFallback.js          # low-FPS watchdog + making-of film dialog from the Internet Archive
+│   ├── filmFallback.js          # low-FPS watchdog + making-of film dialog (loading scene, IA embed)
+│   ├── assets/film-still.jpg    # backdrop for the film loading scene (T4 hero, 1280×720)
 │   ├── camera.js · capture.js   # orbit rig · deterministic ?capture=1 timeline
 │   ├── terrain/                 # cliff, valley, boulders, rock textures, TSL rock material, layout
 │   ├── water/                   # pond/stream/brook field & material, waterfall, compute ripple sim
@@ -277,6 +292,8 @@ MistFall/
 │   └── ui/                      # camera director, HUD, settings panel, photo mode
 ├── public/
 │   ├── favicon.svg
+│   ├── og.jpg                   # 1200×630 link-preview card (from the T4 hero frame)
+│   ├── robots.txt · sitemap.xml # crawler metadata for the canonical host
 │   └── assets/                  # the one external asset: CC0 HDRI probe + CREDITS.md
 ├── making-of/
 │   ├── README.md                # runbook: narration, Colab, import, Remotion, troubleshooting

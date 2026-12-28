@@ -135,6 +135,27 @@ film fallback (below) ships with the next deploy.
 4. To point the repository's **Website** field at a different URL:
    `gh repo edit uzairdeveloper223/MistFall --homepage https://your-url`.
 
+### Site metadata & link previews
+
+Everything crawlers and chat apps read lives in [`index.html`](../index.html) and `public/`:
+
+| What | Where | Value / note |
+| --- | --- | --- |
+| Canonical URL | `index.html` → `<link rel="canonical">` | `https://great-waterfall.devs.surf/` |
+| Description, author, keywords, robots | `index.html` → `<meta name>` | also used by search engines |
+| Open Graph | `index.html` → `og:title`, `og:description`, `og:url`, `og:image` (1200×630), `og:video` (the film MP4 on the Internet Archive) | used by Discord, Telegram, Slack, WhatsApp, Facebook, LinkedIn… |
+| Twitter / X card | `index.html` → `twitter:card=summary_large_image`, `twitter:title`, `twitter:description`, `twitter:image` | large image card |
+| Link-preview image | [`public/og.jpg`](../public/og.jpg) (1200×630, ≈ 176 KB) served at `/og.jpg` | cropped from the real T4 hero frame; referenced by absolute URL |
+| Structured data (JSON-LD) | `index.html` → `WebSite`, `SoftwareSourceCode`, `VideoObject` | repo, licence, author and the film's duration, thumbnail, embed and content URLs |
+| Crawlers | [`public/robots.txt`](../public/robots.txt), [`public/sitemap.xml`](../public/sitemap.xml) | allow all; sitemap lists the canonical URL |
+
+If the **primary host ever changes**, update the absolute `great-waterfall.devs.surf` URLs in
+`index.html` (canonical, `og:url`, `og:image`, `og:video`, `twitter:image`, JSON-LD), `public/robots.txt`
+and `public/sitemap.xml`, then re-check a preview (for example `https://www.opengraph.xyz/` or
+Discord's link embed). The `og:image` and `twitter:image` URLs must be absolute — they cannot be
+relative to the page — and the image must be reachable at that URL once the site is deployed
+(`curl -I https://great-waterfall.devs.surf/og.jpg` → `200 image/jpeg`).
+
 ### Slow devices: the film fallback
 
 The app ships with its own safety net for weak GPUs (`src/filmFallback.js`, tunables in
@@ -149,8 +170,36 @@ The app ships with its own safety net for weak GPUs (`src/filmFallback.js`, tuna
   `?fpsmin=<n>` overrides the threshold for testing. `?capture=1` always wins over `?film=1`, so the
   making-of capture pipeline is unaffected.
 
+While the Archive embed loads, the stage shows a loading scene: the bundled hero still
+(`src/assets/film-still.jpg`, hashed by Vite) behind a dark scrim with a spinner and a status line.
+After 7 s without the iframe's `load` event the line switches to a slow-connection note; after 22 s it
+points at **Open on the Internet Archive**. The scene fades out when the embed loads and resets the
+next time the dialog opens. To restyle it, edit `.film-loading` in `src/style.css`; the copy lives in
+`LOADING_COPY` at the top of `src/filmFallback.js`.
+
 The embed URL lives in `CONFIG.fallback.embed` and the link targets in `CONFIG.fallback.details` —
-change both if the film ever moves to another Internet Archive item.
+change both if the film ever moves to another Internet Archive item. To set the film's **thumbnail /
+poster on the Internet Archive**, upload one JPEG to the existing item with a filename ending in
+`_itemimage.jpg` (see below) — no need to re-upload the video.
+
+#### Film thumbnail on the Internet Archive
+
+The item at <https://archive.org/details/mistfall-uzairdeveloper223> currently has no image file, so
+search results, the details page and the embedded player show a black poster. To fix it:
+
+1. Open the item page → **Edit** → **Change the files / Upload files** (or the upload form on the item).
+2. Upload [`docs/screenshots/film-itemimage.jpg`](../docs/screenshots/film-itemimage.jpg) and name it
+   `mistfall_itemimage.jpg` — the `_itemimage.jpg` suffix is what tells the Internet Archive to use it
+   as the item image. (Any JPEG/PNG works; 16:9 suits the player.)
+3. Wait a minute, then check `https://archive.org/services/img/mistfall-uzairdeveloper223` — it should
+   return the image instead of redirecting to `notfound2x.png`. The embed player picks it up as its
+   poster.
+
+From the command line (after a one-time `ia configure` with your archive.org login):
+
+```bash
+ia upload mistfall-uzairdeveloper223 docs/screenshots/film-itemimage.jpg --remote-name mistfall_itemimage.jpg
+```
 
 ### GitHub Pages
 

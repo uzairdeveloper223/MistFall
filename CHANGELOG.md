@@ -22,6 +22,16 @@ All notable changes to MistFall are recorded here. The format follows
 - `soundscape.pause()` / `soundscape.resume()` — suspend and resume the AudioContext without
   touching `localStorage`.
 
+- **Film loading scene**: while the Internet Archive embed loads, the film stage shows the hero still
+  behind a dark scrim with a gold spinner and “Loading the film” status copy (`role="status"`). The
+  copy changes after 7 s (slow connection) and 22 s (points at the direct Archive button), and the
+  scene fades out on the iframe's `load` event. Backdrop bundled as `src/assets/film-still.jpg`.
+- **Site metadata**: canonical URL, description, author, keywords and robots tags; Open Graph
+  (`og:image` 1200×630 `public/og.jpg`, `og:video` for the film) and Twitter `summary_large_image`
+  card; JSON-LD for `WebSite`, `SoftwareSourceCode` and `VideoObject`; `public/robots.txt` and
+  `public/sitemap.xml`; `docs/screenshots/film-itemimage.jpg` ready to upload as the film's Internet
+  Archive thumbnail. Documented in the README and `docs/PUBLISHING.md#site-metadata--link-previews`.
+
 ### Changed
 
 - README film poster now links to the Internet Archive item
