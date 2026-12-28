@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
-import { colors, sans, serif } from './theme';
+import { colors, credit, sans, serif } from './theme';
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' };
 
@@ -59,22 +59,29 @@ export const EndCard = ({ end, stages }) => {
 
       <div
         style={{
-          ...rise(frame, 70, 22, 0),
+          ...rise(frame, 64, 22, 0),
           position: 'absolute',
           left: 120,
           right: 120,
-          bottom: 58,
+          bottom: 56,
           textAlign: 'center',
           fontFamily: sans,
-          fontSize: 22,
           letterSpacing: 1.5,
           lineHeight: 1.5,
-          color: colors.faint,
         }}
       >
-        {end.meta}
-        <br />
-        Footage and soundscape rendered on a Colab T4 · voice cloned with F5-TTS from the author’s own sample · edit assembled with Remotion
+        <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: 3.2, color: colors.goldSoft }}>
+          Made by {credit.name}
+        </div>
+        <div style={{ fontSize: 23, color: colors.dim, marginTop: 6 }}>
+          {credit.links}
+        </div>
+        <div style={{ fontSize: 20, color: colors.faint, marginTop: 16 }}>
+          {end.meta}
+        </div>
+        <div style={{ fontSize: 19, color: colors.faint }}>
+          Footage and soundscape rendered on a Colab T4 · narration: Kokoro-82M voice bm_lewis · edit assembled with Remotion
+        </div>
       </div>
     </AbsoluteFill>
   );

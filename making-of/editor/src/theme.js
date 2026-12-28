@@ -28,3 +28,14 @@ export const TONES = {
 /** Story stills are source PNGs (opencode/…, artifacts/…); prepare-stills.py copies them to
  *  public/story/<basename>.jpg and this is the matching public path. */
 export const storyFile = (src) => `story/${src.split('/').pop().replace(/\.[^.]+$/, '')}.jpg`;
+
+/** Author credit — name from GitHub (uzairdeveloper223) and https://uzair.is-a.dev/llms.txt. */
+export const credit = {
+  name: 'Uzair Mughal',
+  role: 'Full-stack developer & security researcher',
+  site: 'uzair.is-a.dev',
+  siteUrl: 'https://uzair.is-a.dev/',
+  github: 'github.com/uzairdeveloper223',
+  githubUrl: 'https://github.com/uzairdeveloper223',
+  links: 'uzair.is-a.dev · github.com/uzairdeveloper223',
+};

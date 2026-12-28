@@ -300,6 +300,12 @@
     "seconds": 4.0,
     "title": "MistFall",
     "subtitle": "Built in six stages, in the browser.",
-    "meta": "three.js WebGPU + TSL · procedural sky, water, forest, creatures and sound · one CC0 HDRI"
+    "meta": "three.js WebGPU + TSL · procedural sky, water, forest, creatures and sound · one CC0 HDRI",
+    "credit": {
+      "name": "Uzair Mughal",
+      "site": "https://uzair.is-a.dev/",
+      "github": "https://github.com/uzairdeveloper223",
+      "bio": "Full-stack developer & security researcher"
+    }
   }
 }

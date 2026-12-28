@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
-import { colors, sans, serif } from './theme';
+import { colors, credit, sans, serif } from './theme';
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' };
 
@@ -36,6 +36,24 @@ export const TitleCard = ({ chapter, stages }) => {
           transform: `translateX(${drift}px)`,
         }}
       />
+
+      <div
+        style={{
+          ...rise(frame, 16, 20, 10),
+          position: 'absolute',
+          right: 140,
+          top: 62,
+          textAlign: 'right',
+          fontFamily: sans,
+        }}
+      >
+        <div style={{ fontSize: 25, fontWeight: 600, letterSpacing: 2.4, color: colors.goldSoft }}>
+          Made by {credit.name}
+        </div>
+        <div style={{ fontSize: 19, letterSpacing: 1.6, color: colors.faint, marginTop: 6 }}>
+          {credit.links}
+        </div>
+      </div>
 
       <div style={{ position: 'absolute', left: 140, right: 140, top: 222 }}>
         <div style={{ ...rise(frame, 6, 18, 14), fontFamily: sans, fontSize: 26, fontWeight: 700, letterSpacing: 9, color: colors.gold }}>
