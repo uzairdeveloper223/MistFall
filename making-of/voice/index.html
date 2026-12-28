@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MistFall — voice recorder</title>
+<link rel="icon" href="data:," />
+<style>
+  :root { --bg:#15130f; --card:#1f1c17; --line:#3a342a; --ink:#f3ead9; --dim:#b7a98f; --gold:#f0b45a; --ok:#8fd18f; --warn:#ffb86b; --bad:#ff7a6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 20px 64px; }
+  h1 { font: 600 24px/1.2 Georgia, "Times New Roman", serif; margin: 0 0 6px; letter-spacing: .01em; }
+  .sub { color: var(--dim); margin: 0 0 18px; }
+  .tabs { display:flex; gap:8px; margin: 0 0 16px; flex-wrap: wrap; }
+  .tabs button { background: var(--card); color: var(--dim); border:1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; font: inherit; }
+  .tabs button.on { color: #1a150d; background: var(--gold); border-color: var(--gold); font-weight: 600; }
+  .card { background: var(--card); border:1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 0 0 14px; }
+  .note { color: var(--dim); margin: 0 0 14px; }
+  .note b { color: var(--ink); }
+  .sentence { font: 400 21px/1.55 Georgia, "Times New Roman", serif; color: #fbf1de; margin: 0 0 8px; padding-left: 14px; border-left: 3px solid var(--gold); }
+  .step { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin: 14px 0 4px; }
+  .row { display:flex; align-items:center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+  button.rec { background: #3a2018; color: #ffd9cf; border: 1px solid #7a3a2a; border-radius: 10px; padding: 10px 18px; font: 600 15px/1 inherit; cursor: pointer; min-width: 132px; }
+  button.rec:hover { background: #4a261c; }
+  button.rec.on { background: #c8402e; border-color: #ff7a6b; color: #fff; }
+  button.rec:disabled { opacity: .5; cursor: default; }
+  .timer { font-variant-numeric: tabular-nums; font-size: 18px; min-width: 70px; }
+  .meter { flex: 1 1 160px; height: 10px; background: #0d0c0a; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); min-width: 140px; }
+  .meter i { display:block; height:100%; width: 0%; background: linear-gradient(90deg, #6fbf73, #e8c15a 70%, #ff7a6b 95%); transition: width .06s linear; }
+  .hint { margin: 10px 0 0; font-size: 14px; color: var(--dim); min-height: 1.4em; }
+  .hint.ok { color: var(--ok); } .hint.warn { color: var(--warn); } .hint.bad { color: var(--bad); }
+  .take { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 12px; background: #191612; }
+  .take-head { display:flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
+  .take-head b { color: var(--gold); }
+  .take-head span { color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .take audio { width: 100%; height: 36px; margin: 2px 0 8px; }
+  .take .warn { font-size: 13px; color: var(--warn); margin: 0 0 8px; }
+  .take .warn.bad { color: var(--bad); }
+  a.dl { display:inline-block; background: #2b261e; color: var(--ink); border: 1px solid var(--line); border-radius: 9px; padding: 8px 14px; text-decoration: none; font-size: 14px; cursor: pointer; }
+  a.dl:hover { border-color: var(--gold); color: var(--gold); }
+  .file { display:inline-flex; align-items:center; gap:8px; color: var(--dim); font-size: 14px; cursor: pointer; }
+  .file input { font-size: 13px; color: var(--dim); max-width: 230px; }
+  .line { border-top: 1px solid var(--line); padding: 14px 0 6px; }
+  .line:first-child { border-top: 0; padding-top: 0; }
+  .line .meta { display:flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 4px; }
+  .line .id { font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--gold); background: #2a241b; border-radius: 6px; padding: 4px 7px; }
+  .line .part { color: var(--dim); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+  .line .txt { font: 400 18px/1.5 Georgia, "Times New Roman", serif; color: #fbf1de; margin: 0 0 4px; }
+  .tips { font-size: 14px; color: var(--dim); }
+  .tips li { margin-bottom: 4px; }
+  kbd { background:#2a241b; border:1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>MistFall — voice recorder</h1>
+  <p class="sub">Records a clean clip in your browser (nothing is uploaded anywhere). Download the WAV and upload it to Colab.</p>
+
+  <div class="tabs" role="tablist">
+    <button id="tab-sample-btn" class="on" role="tab" aria-selected="true">1 · Cloning sample</button>
+    <button id="tab-narration-btn" role="tab" aria-selected="false">2 · Narration lines (optional)</button>
+  </div>
+
+  <p id="mic-note" class="note">Microphone: not connected yet — it will ask for permission when you press Record.</p>
+
+  <section id="tab-sample" class="card" aria-label="Cloning sample">
+    <p class="note"><b>Read the two sentences below aloud</b>, back to back, in your normal voice — about 9–11 seconds in total. Use a quiet room, keep the mic about a hand's width from your mouth, and don't rush. Press Stop (or wait for auto-stop) when you finish.</p>
+    <div id="sample-text"></div>
+    <div class="row">
+      <button class="rec" id="rec-sample" data-session="sample">● Record</button>
+      <span class="timer" id="timer-sample">0.0 s</span>
+      <div class="meter" aria-hidden="true"><i id="meter-sample"></i></div>
+    </div>
+    <p class="hint" id="hint-sample"></p>
+    <div id="takes-sample"></div>
+    <div class="row">
+      <label class="file">Already have a recording? Import it → <input type="file" id="import-sample" accept="audio/*" /></label>
+    </div>
+  </section>
+
+  <section id="tab-narration" class="card" hidden aria-label="Narration lines">
+    <p class="note">Optional. The plan is to clone your voice from the sample above and generate the narration on Colab. If you would rather read the narration yourself, record each line here and keep the downloaded files — the editor can use them instead of TTS.</p>
+    <div id="narration-list"></div>
+  </section>
+
+  <section class="card tips">
+    <b>Tips for a good clone</b>
+    <ul>
+      <li>Quiet room, no music, fan or TV. A blanket or a wardrobe full of clothes works as a “booth”.</li>
+      <li>Speak as you normally would in a video — same energy and pace you want the narration to have.</li>
+      <li>If the clip is shorter than ~7 s or the meter barely moves, record again — takes are kept below so you can compare.</li>
+      <li>Use the <b>WAV</b> download (not a screen recording or phone video) — the samples come out mono, 44.1 kHz, 16-bit.</li>
+      <li>Nothing leaves this page: recording, trimming and conversion all happen in the browser.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  fetch('./lines.json', { cache: 'no-store' }).then((r) => r.json()).then(boot);
+  function boot(L) {
+  const $ = (id) => document.getElementById(id);
+  const TARGET_RATE = 44100;
+  const TRIM_DB = -42;       // anything quieter than this at the edges counts as silence
+  const PAD_SEC = 0.08;
+  const NORMALIZE = 0.7;     // peak target (~ -3 dBFS) for the processed clip
+
+  /* ------------------------------------------------------------ audio plumbing */
+  let ac = null;
+  function audioCtx() {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ac = new AC();
+    }
+    return ac;
+  }
+  let micStream = null;
+  let micAnalyser = null;
+  let micError = '';
+  async function ensureMic() {
+    if (micStream) return micStream;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      micError = 'This page needs a secure context for the microphone — open it via http://localhost:8787 (see serve.mjs), not as a file.';
+      throw new Error(micError);
+    }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+    } catch (err) {
+      micError = `Microphone unavailable: ${err && err.message ? err.message : err}. Allow mic access for this page and try again.`;
+      throw new Error(micError);
+    }
+    const ctx = audioCtx();
+    if (ctx.state === 'suspended') { try { await ctx.resume(); } catch { /* ignore */ } }
+    const src = ctx.createMediaStreamSource(micStream);
+    micAnalyser = ctx.createAnalyser();
+    micAnalyser.fftSize = 1024;
+    src.connect(micAnalyser);
+    const track = micStream.getAudioTracks()[0];
+    const label = track && track.label ? track.label : 'microphone';
+    const note = $('mic-note');
+    note.innerHTML = `Microphone: <b>connected</b> — ${escapeHtml(label)} (${ctx.sampleRate} Hz).`;
+    note.style.color = 'var(--ok)';
+    return micStream;
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  const meterBuf = new Float32Array(1024);
+  function micLevel() {
+    if (!micAnalyser) return 0;
+    micAnalyser.getFloatTimeDomainData(meterBuf);
+    let s = 0;
+    for (let i = 0; i < meterBuf.length; i++) s += meterBuf[i] * meterBuf[i];
+    const rms = Math.sqrt(s / meterBuf.length);
+    if (rms <= 0.00001) return 0;
+    const db = 20 * Math.log10(rms);
+    return Math.max(0, Math.min(1, (db + 60) / 54));
+  }
+  function pickMime() {
+    const cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+    for (const m of cands) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+    return '';
+  }
+
+  /* ------------------------------------------------------------ clip processing */
+  function encodeWav(channel, rate) {
+    const len = channel.length;
+    const bytes = 44 + len * 2;
+    const out = new ArrayBuffer(bytes);
+    const dv = new DataView(out);
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); dv.setUint32(4, bytes - 8, true); str(8, 'WAVE');
+    str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    str(36, 'data'); dv.setUint32(40, len * 2, true);
+    let o = 44;
+    for (let i = 0; i < len; i++) {
+      const s = Math.max(-1, Math.min(1, channel[i]));
+      dv.setInt16(o, Math.round(s * 32767), true);
+      o += 2;
+    }
+    return new Blob([out], { type: 'audio/wav' });
+  }
+  async function resample(mono, srcRate, dstRate) {
+    if (srcRate === dstRate) return mono;
+    const outLen = Math.max(1, Math.round((mono.length * dstRate) / srcRate));
+    const oc = new OfflineAudioContext(1, outLen, dstRate);
+    const buf = oc.createBuffer(1, mono.length, srcRate);
+    buf.copyToChannel(mono, 0);
+    const src = oc.createBufferSource();
+    src.buffer = buf;
+    src.connect(oc.destination);
+    src.start(0);
+    const rendered = await oc.startRendering();
+    return rendered.getChannelData(0);
+  }
+
+  /**
+   * Decode → mono → trim leading/trailing silence → peak-normalise → resample 44.1 kHz → WAV.
+   * Returns { wav, url, duration, peak, rmsDb, warnings }.
+   */
+  async function processBuffer(audioBuffer) {
+    const ch = audioBuffer.numberOfChannels;
+    const n = audioBuffer.length;
+    const mono = new Float32Array(n);
+    for (let c = 0; c < ch; c++) {
+      const d = audioBuffer.getChannelData(c);
+      for (let i = 0; i < n; i++) mono[i] += d[i] / ch;
+    }
+    // peak & clipping check on the raw recording
+    let rawPeak = 0, clipped = 0;
+    for (let i = 0; i < n; i++) { const a = Math.abs(mono[i]); if (a > rawPeak) rawPeak = a; if (a > 0.999) clipped++; }
+    // trim silence at both ends
+    const thresh = Math.pow(10, TRIM_DB / 20);
+    let first = -1, last = -1;
+    for (let i = 0; i < n; i++) if (Math.abs(mono[i]) > thresh) { first = i; break; }
+    for (let i = n - 1; i >= 0; i--) if (Math.abs(mono[i]) > thresh) { last = i; break; }
+    if (first < 0 || last <= first) throw new Error('No sound was detected in the recording — check the mic level and try again.');
+    const pad = Math.round(PAD_SEC * audioBuffer.sampleRate);
+    const a = Math.max(0, first - pad), b = Math.min(n, last + pad + 1);
+    const cut = mono.subarray(a, b);
+    const trimmed = new Float32Array(cut.length);
+    trimmed.set(cut);
+    // a short fade at both ends avoids clicks
+    const fade = Math.min(Math.round(0.012 * audioBuffer.sampleRate), trimmed.length >> 2);
+    for (let i = 0; i < fade; i++) {
+      const t = i / fade;
+      trimmed[i] *= t;
+      trimmed[trimmed.length - 1 - i] *= t;
+    }
+    // peak normalise (gentle, deterministic)
+    let peak = 0;
+    for (let i = 0; i < trimmed.length; i++) { const v = Math.abs(trimmed[i]); if (v > peak) peak = v; }
+    const gain = peak > 0 ? NORMALIZE / peak : 1;
+    let sum = 0;
+    for (let i = 0; i < trimmed.length; i++) { trimmed[i] *= gain; sum += trimmed[i] * trimmed[i]; }
+    const rms = Math.sqrt(sum / trimmed.length);
+    const rmsDb = 20 * Math.log10(Math.max(1e-6, rms));
+    const duration = trimmed.length / audioBuffer.sampleRate;
+    const resampled = await resample(trimmed, audioBuffer.sampleRate, TARGET_RATE);
+    const wav = encodeWav(resampled, TARGET_RATE);
+    const warnings = [];
+    if (rawPeak < 0.03) warnings.push({ level: 'bad', text: 'The recording is almost silent — the microphone may be muted or too far away.' });
+    else if (rawPeak < 0.12) warnings.push({ level: 'warn', text: 'Very quiet recording. It was raised to normal level, but a closer take will sound cleaner.' });
+    if (clipped > n * 0.002 || rawPeak >= 0.999) warnings.push({ level: 'bad', text: 'The recording clipped (too loud). Move back a little and record again — clipped audio cannot be repaired.' });
+    if (duration < 5) warnings.push({ level: 'warn', text: 'Only ' + duration.toFixed(1) + ' s — read both sentences so the clone has enough voice to learn from.' });
+    if (duration > 30) warnings.push({ level: 'warn', text: 'This clip is over 30 s — fine, but 10–15 s is plenty.' });
+    return { wav, url: URL.createObjectURL(wav), duration, peak: rawPeak, rmsDb, warnings };
+  }
+
+  /* ------------------------------------------------------------ sessions (one per record button) */
+  const sessions = new Map();
+  let takeCounter = 0;
+
+  function makeSession({ kind, id, btn, timerEl, meterEl, hintEl, takesEl, fileName }) {
+    const s = {
+      kind, id, btn, timerEl, meterEl, hintEl, takesEl, fileName,
+      recorder: null, timerId: null, startedAt: 0, takes: 0, maxSec: kind === 'sample' ? 40 : 90,
+    };
+    sessions.set(id, s);
+    btn.addEventListener('click', () => (s.recorder ? stopSession(s) : startSession(s)));
+    return s;
+  }
+  function setHint(s, text, cls = '') { s.hintEl.textContent = text; s.hintEl.className = 'hint ' + cls; }
+
+  async function startSession(s) {
+    try {
+      await ensureMic();
+    } catch (err) {
+      setHint(s, err.message, 'bad');
+      return;
+    }
+    const mime = pickMime();
+    let rec;
+    try {
+      rec = new MediaRecorder(micStream, mime ? { mimeType: mime } : undefined);
+    } catch (err) {
+      setHint(s, 'This browser cannot record audio (MediaRecorder failed): ' + (err && err.message ? err.message : err), 'bad');
+      return;
+    }
+    const chunks = [];
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onerror = (e) => setHint(s, 'Recording error: ' + (e.error && e.error.message ? e.error.message : 'unknown'), 'bad');
+    rec.onstop = async () => {
+      clearInterval(s.timerId);
+      s.timerId = null;
+      s.recorder = null;
+      s.btn.classList.remove('on');
+      s.btn.textContent = '● Record';
+      s.meterEl.style.width = '0%';
+      const blob = new Blob(chunks, { type: mime || 'audio/webm' });
+      setHint(s, 'Processing…');
+      try {
+        const ab = await blob.arrayBuffer();
+        const buf = await audioCtx().decodeAudioData(ab);
+        const res = await processBuffer(buf);
+        addTake(s, res);
+      } catch (err) {
+        setHint(s, 'Could not process the recording: ' + (err && err.message ? err.message : err), 'bad');
+      }
+    };
+    s.recorder = rec;
+    s.startedAt = performance.now();
+    rec.start(100);
+    s.btn.classList.add('on');
+    s.btn.textContent = '■ Stop';
+    setHint(s, 'Recording… read at a relaxed pace.');
+    s.timerId = setInterval(() => {
+      const sec = (performance.now() - s.startedAt) / 1000;
+      s.timerEl.textContent = sec.toFixed(1) + ' s';
+      s.meterEl.style.width = Math.round(micLevel() * 100) + '%';
+      if (sec >= s.maxSec) stopSession(s);
+    }, 60);
+  }
+  function stopSession(s) {
+    if (s.recorder && s.recorder.state !== 'inactive') s.recorder.stop();
+  }
+
+  function addTake(s, res) {
+    s.takes++;
+    const n = s.takes;
+    const el = document.createElement('div');
+    el.className = 'take';
+    const head = document.createElement('div');
+    head.className = 'take-head';
+    head.innerHTML = `<b>Take ${n}</b><span>· ${res.duration.toFixed(1)} s · peak ${res.peak.toFixed(2)} · RMS ${res.rmsDb.toFixed(1)} dBFS · 44.1 kHz mono WAV</span>`;
+    el.appendChild(head);
+    const au = document.createElement('audio');
+    au.controls = true;
+    au.preload = 'metadata';
+    au.src = res.url;
+    el.appendChild(au);
+    for (const w of res.warnings) {
+      const p = document.createElement('p');
+      p.className = 'warn ' + (w.level === 'bad' ? 'bad' : '');
+      p.textContent = (w.level === 'bad' ? '✕ ' : '! ') + w.text;
+      el.appendChild(p);
+    }
+    const a = document.createElement('a');
+    a.className = 'dl';
+    a.href = res.url;
+    a.download = s.fileName(n);
+    a.textContent = 'Download ' + s.fileName(n);
+    el.appendChild(a);
+    s.takesEl.appendChild(el);
+    if (s.kind === 'sample') {
+      const ok = res.duration >= 8 && res.peak >= 0.12 && res.peak < 0.999;
+      setHint(s, ok
+        ? `Take ${n} looks good — download ${s.fileName(n)} and upload it to Colab as your voice sample.`
+        : `Take ${n} saved — check the notes above (aim for ~9–11 s and a normal speaking level), or record again.`, ok ? 'ok' : 'warn');
+    } else {
+      setHint(s, `Take ${n} saved — download ${s.fileName(n)}.`, 'ok');
+    }
+  }
+
+  /* ------------------------------------------------------------ cloning-sample tab */
+  const sample = L.sample;
+  $('sample-text').innerHTML = sample.sentences.map((t, i) => `<p class="sentence"><span class="step">${i + 1}</span> ${escapeHtml(t)}</p>`).join('');
+  makeSession({
+    kind: 'sample', id: 'sample',
+    btn: $('rec-sample'), timerEl: $('timer-sample'), meterEl: $('meter-sample'), hintEl: $('hint-sample'), takesEl: $('takes-sample'),
+    fileName: (n) => (n === 1 ? 'voice-sample.wav' : `voice-sample-take${n}.wav`),
+  });
+
+  // import an existing recording (phone voice memo, Voice Recorder, etc.)
+  $('import-sample').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    const s = sessions.get('sample');
+    if (!file) return;
+    setHint(s, 'Reading ' + file.name + '…');
+    try {
+      const ab = await file.arrayBuffer();
+      const buf = await audioCtx().decodeAudioData(ab);
+      const res = await processBuffer(buf);
+      addTake(s, res);
+    } catch (err) {
+      setHint(s, 'Could not read that file (' + (file.type || 'unknown type') + '): ' + (err && err.message ? err.message : err) + '. Try WAV, MP3, M4A, OGG or WebM.', 'bad');
+    }
+    e.target.value = '';
+  });
+
+  /* ------------------------------------------------------------ narration tab */
+  const list = $('narration-list');
+  for (const line of L.narration) {
+    const row = document.createElement('div');
+    row.className = 'line';
+    row.innerHTML = `
+      <div class="meta"><span class="id">${escapeHtml(line.id)}</span><span class="part">${escapeHtml(line.part)}</span></div>
+      <p class="txt">${escapeHtml(line.text)}</p>
+      <div class="row">
+        <button class="rec" data-rec="${escapeHtml(line.id)}">● Record</button>
+        <span class="timer" data-timer="${escapeHtml(line.id)}">0.0 s</span>
+        <div class="meter" aria-hidden="true"><i data-meter="${escapeHtml(line.id)}"></i></div>
+      </div>
+      <p class="hint" data-hint="${escapeHtml(line.id)}"></p>
+      <div data-takes="${escapeHtml(line.id)}"></div>`;
+    list.appendChild(row);
+    makeSession({
+      kind: 'line', id: line.id,
+      btn: row.querySelector('[data-rec]'), timerEl: row.querySelector('[data-timer]'), meterEl: row.querySelector('[data-meter]'),
+      hintEl: row.querySelector('[data-hint]'), takesEl: row.querySelector('[data-takes]'),
+      fileName: () => `line-${line.id}.wav`,
+    });
+  }
+
+  /* ------------------------------------------------------------ tabs */
+  function selectTab(which) {
+    const isSample = which === 'sample';
+    $('tab-sample').hidden = !isSample;
+    $('tab-narration').hidden = isSample;
+    $('tab-sample-btn').classList.toggle('on', isSample);
+    $('tab-narration-btn').classList.toggle('on', !isSample);
+    $('tab-sample-btn').setAttribute('aria-selected', String(isSample));
+    $('tab-narration-btn').setAttribute('aria-selected', String(!isSample));
+  }
+  $('tab-sample-btn').addEventListener('click', () => selectTab('sample'));
+  $('tab-narration-btn').addEventListener('click', () => selectTab('narration'));
+
+  // test hooks (used by making-of/voice/test.mjs; harmless otherwise)
+  window.__voiceRecorder = { state: () => ({ sessions: [...sessions.values()].map((s) => ({ id: s.id, recording: !!s.recorder, takes: s.takes })), micError, sampleRate: ac ? ac.sampleRate : null }) };
+  }
+})();
+</script>
+</body>
+</html>
