@@ -4,12 +4,115 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0d0c0b" />
+    <title>MistFall — The Golden Valley</title>
     <meta
       name="description"
-      content="MistFall — a lush, procedural fantasy waterfall valley rendered in real time with Three.js WebGPU and TSL."
+      content="MistFall is a lush, fully procedural fantasy waterfall valley that runs live in your browser on Three.js WebGPU + TSL — no models, no textures, no audio files. Plus a 2 min 19 s making-of film rendered on a free Colab T4."
     />
-    <title>MistFall — The Golden Valley</title>
+    <meta name="author" content="Uzair Mughal" />
+    <meta name="application-name" content="MistFall" />
+    <meta name="keywords" content="MistFall, Three.js, WebGPU, TSL, procedural generation, shaders, waterfall, creative coding, Web Audio, Uzair Mughal" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://great-waterfall.devs.surf/" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+
+    <!-- Link previews: Open Graph + Twitter card. Images live in public/ and are served from the canonical host. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MistFall" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="MistFall — a living waterfall valley, built entirely from code" />
+    <meta
+      property="og:description"
+      content="A lush, fully procedural fantasy waterfall valley rendered live with Three.js WebGPU + TSL. 53 trees, a compute-simulated pond, rain, koi and birdsong — all generated at runtime. Plus the 2 min 19 s making-of film."
+    />
+    <meta property="og:url" content="https://great-waterfall.devs.surf/" />
+    <meta property="og:image" content="https://great-waterfall.devs.surf/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MistFall at golden hour: a waterfall drops from a vine-covered cliff into a clear round pond with a rainbow in the spray, framed by blossom trees and tall grass" />
+    <meta property="og:video:secure_url" content="https://archive.org/download/mistfall-uzairdeveloper223/mistfall-making-of.mp4" />
+    <meta property="og:video:type" content="video/mp4" />
+    <meta property="og:video:width" content="1920" />
+    <meta property="og:video:height" content="1080" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MistFall — a living waterfall valley, built entirely from code" />
+    <meta
+      name="twitter:description"
+      content="A fully procedural waterfall valley in Three.js WebGPU + TSL — rocks, ripples, leaves, koi and birdsong generated at runtime. Plus a 2 min 19 s making-of film."
+    />
+    <meta name="twitter:image" content="https://great-waterfall.devs.surf/og.jpg" />
+    <meta name="twitter:image:alt" content="MistFall at golden hour: waterfall, rainbow, pond, blossom trees" />
+
+    <!-- Structured data: the site, the source code and the making-of film. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://great-waterfall.devs.surf/#website",
+            "url": "https://great-waterfall.devs.surf/",
+            "name": "MistFall",
+            "alternateName": "MistFall — The Golden Valley",
+            "description": "A lush, fully procedural fantasy waterfall valley rendered in real time with Three.js WebGPU + TSL.",
+            "inLanguage": "en",
+            "image": "https://great-waterfall.devs.surf/og.jpg",
+            "author": {
+              "@type": "Person",
+              "name": "Uzair Mughal",
+              "url": "https://uzair.is-a.dev",
+              "sameAs": ["https://github.com/uzairdeveloper223"]
+            },
+            "license": "https://opensource.org/licenses/MIT"
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "@id": "https://great-waterfall.devs.surf/#source",
+            "name": "MistFall",
+            "description": "A fully procedural waterfall valley in Three.js 0.185.1 WebGPU + TSL and compute shaders: terrain, water, forest, weather, creatures, sound and post-processing — plus a Remotion making-of film pipeline.",
+            "codeRepository": "https://github.com/uzairdeveloper223/MistFall",
+            "programmingLanguage": ["JavaScript", "TSL", "GLSL", "WGSL"],
+            "runtimePlatform": "WebGPU",
+            "license": "https://opensource.org/licenses/MIT",
+            "author": {
+              "@type": "Person",
+              "name": "Uzair Mughal",
+              "url": "https://uzair.is-a.dev",
+              "sameAs": ["https://github.com/uzairdeveloper223"]
+            },
+            "image": "https://great-waterfall.devs.surf/og.jpg",
+            "keywords": "Three.js, WebGPU, TSL, procedural generation, shaders, waterfall, creative coding"
+          },
+          {
+            "@type": "VideoObject",
+            "@id": "https://archive.org/details/mistfall-uzairdeveloper223#video",
+            "name": "MistFall — The Making of",
+            "description": "A 2 min 19 s making-of film in two parts. Part 1 walks through the six build stages with honest verdicts and the real in-progress renders; Part 2 is sixty uninterrupted seconds of the finished valley, from golden hour to moonlit night.",
+            "thumbnailUrl": ["https://great-waterfall.devs.surf/og.jpg"],
+            "uploadDate": "2026-12-28T18:00:00+05:00",
+            "duration": "PT2M19S",
+            "contentUrl": "https://archive.org/download/mistfall-uzairdeveloper223/mistfall-making-of.mp4",
+            "embedUrl": "https://archive.org/embed/mistfall-uzairdeveloper223",
+            "url": "https://archive.org/details/mistfall-uzairdeveloper223",
+            "encodingFormat": "video/mp4",
+            "width": 1920,
+            "height": 1080,
+            "inLanguage": "en",
+            "isFamilyFriendly": true,
+            "creator": {
+              "@type": "Person",
+              "name": "Uzair Mughal",
+              "url": "https://uzair.is-a.dev",
+              "sameAs": ["https://github.com/uzairdeveloper223"]
+            },
+            "license": "https://opensource.org/licenses/MIT",
+            "isPartOf": { "@id": "https://great-waterfall.devs.surf/#website" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="app">

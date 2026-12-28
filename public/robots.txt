@@ -1,0 +1,5 @@
+# MistFall — https://great-waterfall.devs.surf/
+User-agent: *
+Allow: /
+
+Sitemap: https://great-waterfall.devs.surf/sitemap.xml
