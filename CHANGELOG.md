@@ -1,0 +1,60 @@
+# Changelog
+
+All notable changes to MistFall are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+_Nothing yet — open a pull request and add your change under the right heading._
+
+## [0.1.0] - 2026-12-28
+
+First public release: the complete valley, the making-of film pipeline and the repository.
+
+### Added — the valley
+
+- **Stage 1 · Terrain, camera, sky** — procedural hero cliff, valley and boulders; baked rock PBR
+  texture set with triplanar parallax-occlusion mapping and whiteout normals; authored camera rig
+  and the single-source [`src/config.js`](src/config.js).
+- **Stage 2 · Water** — TSL pond, stream and plateau brook with shared wave bands, Fresnel, sky
+  reflection and Beer–Lambert absorption; 128² GPU compute ripple simulation; ballistic waterfall
+  ribbon with whitewater shader and mist.
+- **Stage 3 · Forest** — queue-based tree generator; 53 oak, birch, spruce and blossom trees with
+  wind and backlit leaves; 8,116 grass clumps, 1,100 flowers, 620 reeds, 280 ferns, lily pads and
+  blooms; 62 hanging cliff-vine strands; one travelling gust field shared by GPU and CPU.
+- **Stage 4 · Life and weather** — rain envelope with wet surfaces and ripple impulses; 1,300 rain
+  streaks, 190 splashes, petals, leaves, pollen, fireflies and plunge spray; 9 koi, 22 butterflies
+  in 5 species, 7 dragonflies and 9 circling birds.
+- **Stage 5 · Light and lens** — procedural TSL golden-hour sky with drifting cumulus, Belt of
+  Venus and sun disc; day–night blend with stars and moon; mist rainbow; single `RenderPipeline`
+  with GTAO, god rays, depth of field, bloom, ACES tone mapping, auto exposure and display grading.
+- **Stage 6 · Sound and controls** — procedural Web Audio soundscape (waterfall, brook, leaf wind,
+  birdsong, rain, pond); six authored viewpoints with eased flights and auto-tour; day–night
+  slider; photo mode; hide-UI; resolution selector; effect toggles; keyboard shortcuts.
+
+### Added — making-of film
+
+- `?capture=1` deterministic capture timeline and headless-Chrome driver
+  (`making-of/capture/collect.mjs`) for 60 s of UI-free 1920×1080 footage plus an offline-rendered
+  soundscape.
+- Colab T4 notebook (`making-of/colab-render.ipynb`) that renders footage, soundscape and
+  narration in one run and packages them into `mistfall-render-output.zip`.
+- Narration with the **Kokoro-82M** voice `bm_lewis` via `kokoro-onnx`
+  (`making-of/tts/generate.py --engine kokoro`), with 16 audition clips in
+  `making-of/voices-samples/`; optional F5-TTS / Chatterbox voice cloning from a browser recording.
+- Remotion editor (`making-of/editor/`) producing the 2 min 19 s film: six story chapters with
+  verdict captions, the 60 s footage with captions, and an end card.
+- Runbook in [`making-of/README.md`](making-of/README.md) and build log in
+  [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md).
+
+### Added — repository
+
+- README with real screenshots from the T4 render and the film, MIT [`LICENSE`](LICENSE),
+  [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md),
+  [`SECURITY.md`](SECURITY.md).
+- GitHub Actions: build check (app + editor audio pipeline) and GitHub Pages deployment.
+- Issue forms, pull-request template, `.editorconfig`, `.gitattributes`, `.gitignore` guards
+  against committing media.
+- Film poster and [`docs/PUBLISHING.md`](docs/PUBLISHING.md) plus `tools/set-video-url.mjs` for
+  hosting the film externally.
